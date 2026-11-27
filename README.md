@@ -1,555 +1,304 @@
-# AgentBuff Presentation
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/banner-dark.svg"><img src="docs/readme/banner-light.svg" width="100%" alt="AgentBuff Presentation. An agent skill that turns a brief into an HTML slide deck, then exports PDF, PNG, JPG or PowerPoint."></picture>
 
-> **AgentBuff Presentation** is a presentation-building **agent skill** — a modified and upgraded version of the open-source [Frontend Slides](https://github.com/zarazhangrui/frontend-slides) skill, reworked into its own project — that lets *any* AI coding agent design beautiful decks and export them to **HTML, PDF, PNG/JPG, or PPTX**, with every export pixel-identical to the deck.
+<p align="center"><a href="#getting-started">Getting started</a> · <a href="https://github.com/nugrahalabib">More of my work</a> · <a href="https://nugrahalabib.com">nugrahalabib.com</a></p>
 
-**Modified & developed by [Nugraha Labib Mujaddid](https://github.com/nugrahalabib)**
+## Overview
 
-A skill for any coding agent — Claude Code, Codex, Hermes, OpenClaw, Gemini CLI, and others — to create stunning presentations from scratch or by converting PowerPoint files, then export them to HTML, PDF, images, or PowerPoint. There is **no plugin and nothing Claude-specific**: the core `SKILL.md` is plain instructions any agent with filesystem and shell access can read.
+AgentBuff Presentation is a skill folder that a coding agent follows to make presentations. The agent asks about the content, shows three title slides in different styles, builds the chosen one as a single HTML file, and exports it to PDF, PNG, JPG or PowerPoint.
 
-## What This Does
+It is a modified version of the open-source Frontend Slides skill by Zara Zhang and bundles the Bold Template Pack from her beautiful-html-templates library, both under the MIT license. The style system, the template pack, PowerPoint import, the PDF script and the Vercel deploy script come from that project.
 
-**AgentBuff Presentation** helps non-designers create beautiful web presentations without knowing CSS or JavaScript. It uses a "show, don't tell" approach: instead of asking you to describe your aesthetic preferences in words, it generates visual previews and lets you pick what you like.
+This repo adds one exporter for every format. Each slide is rendered once at 1920 × 1080 in a headless browser, and the PDF, the images and the PowerPoint file are built from those same pixels, with an optional editable PowerPoint mode.
 
-Here is a deck about the skill, made through the skill:
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/features-dark.svg"><img src="docs/readme/features-light.svg" width="100%" alt="What AgentBuff Presentation does: Three looks before any build, One HTML file per deck, Bold Template Pack, Fixed 16:9 stage, One exporter, four formats, Editable PowerPoint mode, PowerPoint import, Works in any coding agent."></picture>
 
-https://github.com/user-attachments/assets/ef57333e-f879-432a-afb9-180388982478
+## Why it exists
 
-### Key Features
+AgentBuff Presentation is an agent skill: a folder of Markdown instructions, a base stylesheet, a style library and three scripts that a coding agent follows to design a slide deck. It is meant for people who are not designers and for agents that need to deliver a deck in the format the reader asked for. Nugraha Labib Mujaddid reworked it from the open-source Frontend Slides skill by Zara Zhang and added a single exporter that turns the finished HTML deck into PDF, PNG, JPG or PowerPoint from one render.
 
-- **Zero Dependencies** — Single HTML files with inline CSS/JS. No npm, no build tools, no frameworks.
-- **Multi-Format Export** — One command turns the deck into **PDF, PNG/JPG, or PPTX** — all pixel-identical to the HTML (PPTX in image or editable mode).
-- **Agent-Agnostic** — No plugin, nothing Claude-specific. Any agent with filesystem + shell access can use it.
-- **Visual Style Discovery** — Can't articulate design preferences? No problem. Pick from generated visual previews.
-- **PPT Conversion** — Convert existing PowerPoint files to web, preserving all images and content.
-- **Anti-AI-Slop** — Curated distinctive styles that avoid generic AI aesthetics (bye-bye, purple gradients on white).
-- **Bold Template Pack** — Optional design-forward templates from `beautiful-html-templates`, loaded progressively so safe presets still work as the default fallback.
-- **Production Quality** — Accessible, fixed 16:9, well-commented code you can customize.
+Asking an AI agent for slides usually ends in one of two places. Either the agent writes a generic deck with default fonts and colors, or it asks the user to describe a visual taste in words, which most people cannot do.
 
-## Installation
+The deck also has to leave the browser. People want a PDF for email, images for a document or a .pptx for a colleague who works in PowerPoint. Re-typesetting the content in another tool makes the versions drift apart.
 
-No plugin, no marketplace — it's just a skill folder. Install it by copying the files into your agent's skills directory, or simply point your agent at `SKILL.md`.
+Frontend Slides solved the first problem with visual style discovery and a template library, and it could already export a PDF. This rework adds the other formats from the same render, so every file matches the deck.
 
-**Any agent (recommended):** give the agent this repo (or the local folder) and ask it to *"use the AgentBuff Presentation skill in `SKILL.md`."* It reads `SKILL.md` and loads only the support files it needs.
+| Who | What they do with it |
+| --- | --- |
+| **Deck author** | Answers one round of questions about purpose, length, content, density and formats, then picks one of three title slides by looking at them. |
+| **Coding agent** | Reads SKILL.md, loads only the style files it needs, writes the HTML deck and runs the export or import scripts in a shell. |
+| **Reader of the deck** | Opens the live HTML deck in a browser or receives the PDF, images or PowerPoint file that was exported from it. |
+| **Developer extending the skill** | Adds presets or templates as Markdown and JSON, and changes the exporter, which is one Node script with no build step. |
 
-**Install into a skills directory** (example for Claude Code — the folder name must match the skill name `agentbuff-presentation`):
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/before-after-dark.svg"><img src="docs/readme/before-after-light.svg" width="100%" alt="Before and after"></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/journey-dark.svg"><img src="docs/readme/journey-light.svg" width="100%" alt="How it works, step by step"></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/value-dark.svg"><img src="docs/readme/value-light.svg" width="100%" alt="What it changes"></picture>
+
+## Tour
+
+### 1. Style discovery
+
+Instead of asking about taste, the agent shows three title slides built for the user's own deck. One comes from the curated presets, at least one from the bold template pack, and one is a wildcard that can be another template or a design made for this brief. The images below come from a local test run with a deck about the skill itself.
+
+- Mood table maps the occasion to presets, for example calm and focused to Swiss Modern or Paper & Ink.
+- Bold templates are matched on mood, tone, best_for, avoid_for, formality, density and color scheme.
+- Previews must look like a real first slide: no option labels, template names or file paths on the slide.
+- For formal decks the safe option is made more restrained and the templates chosen are calmer.
+
+<img src="docs/readme/screens/02-three-looks.jpg" width="100%" alt="The three title slides from the test run: Swiss Modern preset, a bold template and a custom wildcard.">
+
+<sub>The three title slides from the test run: Swiss Modern preset, a bold template and a custom wildcard.</sub>
+
+<p><img src="docs/readme/screens/03-preview-safe-preset.jpg" width="49%" alt="Safe option from the Swiss Modern preset: white, black, one red accent and a visible grid."> <img src="docs/readme/screens/04-preview-custom-wildcard.jpg" width="49%" alt="Wildcard designed for this brief: a press proof with crop marks, registration targets and a color bar."></p>
+
+<sub>Left: Safe option from the Swiss Modern preset: white, black, one red accent and a visible grid. · Right: Wildcard designed for this brief: a press proof with crop marks, registration targets and a color bar.</sub>
+
+### 2. The HTML deck
+
+After the pick, the agent reads the one full design file for the chosen template and writes the whole deck as a single HTML file. All CSS and JS are inline, fonts come from Google Fonts or Fontshare, and the deck runs in any browser with keyboard, wheel and swipe navigation. Inline editing is on by default after the first draft.
+
+- Every slide is a 1920 × 1080 section inside a stage that scales with one transform.
+- Slide switching uses visibility and opacity classes, never display toggles that layout rules could override.
+- Density mode, speaker-led or reading-first, changes slide count, type scale and text per slide.
+- Press E or hover the top left corner to edit text in the browser, and save the edited file.
+
+<img src="docs/readme/screens/01-deck-title.jpg" width="100%" alt="The finished test deck open in a browser at 1440 × 900, letterboxed on the fixed stage.">
+
+<sub>The finished test deck open in a browser at 1440 × 900, letterboxed on the fixed stage.</sub>
+
+<p><img src="docs/readme/screens/05-deck-how-it-works.jpg" width="49%" alt="Slide 2 of the test deck in the chosen bold template: the four steps."> <img src="docs/readme/screens/06-deck-style-sources.jpg" width="49%" alt="Slide 3: where the looks come from."></p>
+
+<sub>Left: Slide 2 of the test deck in the chosen bold template: the four steps. · Right: Slide 3: where the looks come from.</sub>
+
+### 3. Bold Template Pack
+
+The pack holds 34 design systems from Zara Zhang's beautiful-html-templates library. Each has a short preview card for title previews and a full design file with fonts, palette, grid, components and slide types. The agent reads the index first and opens a full design file only after the user picks that template.
+
+- selection-index.json carries mood, tone, formality, density and scheme for every template.
+- Full design files are treated as a recipe: fonts, palette and component grammar are kept, demo content is not copied.
+- Source templates that were viewport-fluid are translated into fixed stage coordinates.
+- The template slides below are the upstream library's own screenshots, bundled in docs/readme/screenshots.
+
+<img src="docs/readme/screens/13-template-mosaic.jpg" width="100%" alt="Twelve of the 34 bundled design systems, first slide of each (upstream screenshots).">
+
+<sub>Twelve of the 34 bundled design systems, first slide of each (upstream screenshots).</sub>
+
+<p><img src="docs/readme/screens/14-template-emerald-editorial.jpg" width="49%" alt="Emerald Editorial: magazine cover style business deck (upstream screenshot)."> <img src="docs/readme/screens/15-template-peoples-platform.jpg" width="49%" alt="People's Platform: poster style in blue, orange and red (upstream screenshot)."></p>
+
+<sub>Left: Emerald Editorial: magazine cover style business deck (upstream screenshot). · Right: People's Platform: poster style in blue, orange and red (upstream screenshot).</sub>
+
+<p><img src="docs/readme/screens/16-template-sakura-chroma.jpg" width="49%" alt="Sakura Chroma: cassette package style product catalogue (upstream screenshot)."> <img src="docs/readme/screens/17-template-editorial-tri-tone.jpg" width="49%" alt="Editorial Tri-Tone: dusty pink, mustard and burgundy (upstream screenshot)."></p>
+
+<sub>Left: Sakura Chroma: cassette package style product catalogue (upstream screenshot). · Right: Editorial Tri-Tone: dusty pink, mustard and burgundy (upstream screenshot).</sub>
+
+### 4. Export to PDF, images and PowerPoint
+
+export-deck.mjs is the part this repo adds. It serves the deck folder on a local port, opens it in headless Chromium, shows one slide at a time in its settled state and keeps each 1920 × 1080 capture. The PDF pages, PNG and JPG files and image PowerPoint slides are all made from those captures.
+
+- Formats are chosen with --format=pdf,png,jpg,pptx or all; --out, --compact and --jpeg-quality adjust the output.
+- PowerPoint has two modes: image, which matches the deck, and editable, which rebuilds native shapes and text boxes.
+- Animations and transitions are frozen in their final state before capture, so no slide is caught mid transition.
+- Missing tools are installed once into a shared temp cache, and the Chromium download is reused.
+
+<img src="docs/readme/screens/07-deck-export-pipeline.jpg" width="100%" alt="Slide 4 of the test deck: one render, four formats.">
+
+<sub>Slide 4 of the test deck: one render, four formats.</sub>
+
+<p><img src="docs/readme/screens/08-deck-format-tradeoffs.jpg" width="49%" alt="Slide 5: which format matches the deck and which can be edited."> <img src="docs/readme/screens/10-pdf-export.jpg" width="49%" alt="The exported PDF from the test run: six 16:9 pages."></p>
+
+<sub>Left: Slide 5: which format matches the deck and which can be edited. · Right: The exported PDF from the test run: six 16:9 pages.</sub>
+
+<p><img src="docs/readme/screens/11-export-run.png" width="100%" alt="The export commands and the checks run on their output during the test."></p>
+
+<sub>The export commands and the checks run on their output during the test.</sub>
+
+### 5. PowerPoint import and sharing
+
+An existing .pptx can be converted: extract-pptx.py pulls out text, images and speaker notes, the user confirms the content, picks a style, and the agent rebuilds the deck in HTML. A finished deck can also go online with deploy.sh, which walks a first-time user through the Vercel CLI login.
+
+- extract-pptx.py writes the slides as JSON plus an assets folder for images.
+- In the test, it read the editable PowerPoint export back and recovered the slide text.
+- deploy.sh accepts a single HTML file or a folder with its images and prints the live URL.
+- export-pdf.sh remains as a PDF-only path for backward compatibility.
+
+<img src="docs/readme/screens/09-deck-any-agent.jpg" width="100%" alt="Slide 6 of the test deck: what each capability needs.">
+
+<sub>Slide 6 of the test deck: what each capability needs.</sub>
+
+### 6. Fixed stage on every screen
+
+The base stylesheet locks every slide to a 1920 × 1080 canvas that scales as a whole, letterboxing or pillarboxing as needed. This is what keeps the layout intact on a phone, and it is also what makes a pixel-exact export possible.
+
+- viewport-base.css is copied in full into every deck.
+- No responsive breakpoints rearrange slide content.
+- Print styles put one fixed-size slide on each page.
+- Reduced motion preferences shorten animations.
+
+<img src="docs/readme/screens/12-phone-fixed-stage.jpg" width="100%" alt="The test deck on a 390 px phone in portrait and landscape: the slide keeps its 16:9 layout.">
+
+<sub>The test deck on a 390 px phone in portrait and landscape: the slide keeps its 16:9 layout.</sub>
+
+## How it is built
+
+The repository is not an application. SKILL.md is a workflow map that the agent reads first; it points to supporting files that are loaded only when a phase needs them: STYLE_PRESETS.md and the template index in style discovery, viewport-base.css, html-template.md and animation-patterns.md when generating, and the scripts for conversion, export and sharing.
+
+The deck itself has no dependencies. The scripts do: export-deck.mjs needs Node.js and installs Playwright and pptxgenjs on first use, extract-pptx.py needs Python with python-pptx, and deploy.sh uses the Vercel CLI. None of them calls a language model.
+
+Compared with the upstream Frontend Slides skill, the style files, the template pack, the PDF and deploy scripts and the PowerPoint import are the upstream work with the skill renamed. This repo adds export-deck.mjs and the parts of SKILL.md that describe output formats, PowerPoint modes and running in other agents.
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/architecture-dark.svg"><img src="docs/readme/architecture-light.svg" width="100%" alt="How AgentBuff Presentation is built."></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/data-model-dark.svg"><img src="docs/readme/data-model-light.svg" width="100%" alt="Data model"></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/flow-1-dark.svg"><img src="docs/readme/flow-1-light.svg" width="100%" alt="Style discovery"></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/flow-2-dark.svg"><img src="docs/readme/flow-2-light.svg" width="100%" alt="Export"></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/flow-3-dark.svg"><img src="docs/readme/flow-3-light.svg" width="100%" alt="PowerPoint conversion"></picture>
+
+### Security
+
+- The repo stores no keys or tokens, and the scripts make no calls to a model provider.
+- The exporter serves only the deck's own folder on a random local port while it captures, then closes the server.
+- deploy.sh leaves login to the Vercel CLI, so no credential is written into the skill folder.
+- The .gitignore keeps export folders and .env files out of the repo.
+
+### Decisions
+
+| Decision | Why |
+| --- | --- |
+| HTML deck as the single source | All other formats are exported from it, so nothing is typeset twice and the versions cannot drift. |
+| Screenshot based export | Capturing the rendered slide is the only way to get PDF, images and PowerPoint that look exactly like the browser. |
+| Editable PowerPoint as an opt-in | Rebuilding text boxes lets people edit in PowerPoint, but fonts and wrapping change, so the exact copy stays the default. |
+| Fixed 1920 × 1080 stage | A fixed canvas keeps layouts intact on phones and makes pixel-exact capture possible. |
+| Progressive disclosure | Reading an index and small cards first keeps the agent's context small while 34 full design systems stay available. |
+| No plugin packaging | Plain files and scripts let any agent with file and shell access use the skill. |
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/stack-dark.svg"><img src="docs/readme/stack-light.svg" width="100%" alt="AgentBuff Presentation stack."></picture>
+
+### Highlights
+
+- Every export is a screenshot of the settled slide at 1920 × 1080, so PDF, PNG, JPG and image PPTX match the HTML deck pixel for pixel.
+- The exporter installs Playwright and pptxgenjs into a shared temp cache on first run, so neither the skill folder nor the user's project gets a node_modules folder.
+- Progressive disclosure keeps the agent's context small: a compact index, then a small preview card, and one full design file only after the pick.
+- Preview rules forbid workflow labels, template names and file paths on a slide, so every option reads as a real first slide.
+- Checked in a local run: the exported PDF, image folders and both PowerPoint files each held one page, image or slide per deck slide.
+
+## Getting started
+
+AgentBuff Presentation is a skill folder, not an app. There is nothing to build or start. An agent with file access and a shell reads `SKILL.md` and runs the scripts when it needs them.
+
+## Install
+
+Give your agent the repo, or a local copy, and ask it to "use the AgentBuff Presentation skill in `SKILL.md`". It reads `SKILL.md` and loads the other files only when a step needs them.
+
+To install it as a named skill, clone it into your agent's skills directory. The folder name must match the skill name `agentbuff-presentation`. Example for Claude Code:
 
 ```bash
-mkdir -p ~/.claude/skills/agentbuff-presentation
 git clone https://github.com/nugrahalabib/AgentBuff-Presentation-Skills.git ~/.claude/skills/agentbuff-presentation
-# then invoke it in Claude Code: /agentbuff-presentation
 ```
 
-For any other agent, copy the same files into whatever local skills directory that agent uses. The agent should start from `SKILL.md` and load the support files it references (`STYLE_PRESETS.md`, `viewport-base.css`, `html-template.md`, `animation-patterns.md`, `bold-template-pack/`, `scripts/`).
+Then type `/agentbuff-presentation` in Claude Code. Other agents use their own skills folder, or simply read `SKILL.md` from wherever the folder is.
 
-## Usage
+## Make a deck
 
-### Create a New Presentation
+Ask for a presentation, for example "a pitch deck for my startup". The agent will:
 
-In Claude Code, type `/agentbuff-presentation`. In any other agent, ask it to use the AgentBuff Presentation skill and point it at `SKILL.md`:
+1. Ask about purpose, length, content, density and which formats you want, in one message.
+2. Save three title slide previews in `.agentbuff-presentation/slide-previews/` and open them.
+3. Build the deck you pick as one HTML file, with all CSS and JS inline.
+4. Open it in your browser. Arrow keys, Space, the mouse wheel and swipe move between slides; press `E` to edit text in place.
 
-```text
-/agentbuff-presentation
-
-> "I want to create a pitch deck for my AI startup"
-```
-
-The skill will:
-
-1. Ask about your content (slides, messages, images)
-2. Generate 3 visual style previews for you to compare, inferring the vibe from your brief unless you already named one
-3. Let you pick the visual direction
-4. Create the full presentation in your chosen style
-5. Open it in your browser
-
-### Convert a PowerPoint
-
-```text
-/agentbuff-presentation
-
-> "Convert my presentation.pptx to a web slideshow"
-```
-
-The skill will:
-
-1. Extract all text, images, and notes from your PPT
-2. Show you the extracted content for confirmation
-3. Let you pick a visual style
-4. Generate an HTML presentation with all your original assets
-
-## Included Styles
-
-### Dark Themes
-
-- **Bold Signal** — Confident, high-impact, vibrant card on dark
-- **Electric Studio** — Clean, professional, split-panel
-- **Creative Voltage** — Energetic, retro-modern, electric blue + neon
-- **Dark Botanical** — Elegant, sophisticated, warm accents
-
-### Light Themes
-
-- **Notebook Tabs** — Editorial, organized, paper with colorful tabs
-- **Pastel Geometry** — Friendly, approachable, vertical pills
-- **Split Pastel** — Playful, modern, two-color vertical split
-- **Vintage Editorial** — Witty, personality-driven, geometric shapes
-
-### Specialty
-
-- **Neon Cyber** — Futuristic, particle backgrounds, neon glow
-- **Terminal Green** — Developer-focused, hacker aesthetic
-- **Swiss Modern** — Minimal, Bauhaus-inspired, geometric
-- **Paper & Ink** — Literary, drop caps, pull quotes
-
-### Bold Template Pack
-
-The skill also includes 34 optional bold design systems from
-`beautiful-html-templates`, such as **Neo-Grid Bold**, **Editorial Tri-Tone**,
-**Creative Mode**, **Broadside**, **Signal**, and **Vellum**.
-
-During style discovery, the preview set is:
-
-- 1 safe preset from `STYLE_PRESETS.md`
-- at least 1 bold template option from `bold-template-pack/selection-index.json`
-- 1 wildcard option, either another bold template or a self-generated custom design
-
-The agent reads the compact bold template index first, then loads only the
-shortlisted candidates' small `preview.md` cards for title-slide previews. It
-loads the full `design.md` for exactly one bold template only after the user
-picks that template for the final deck. If the user picks a custom wildcard,
-the agent expands that preview's own CSS and layout system into the full deck.
-
-## Bold Template Gallery
-
-AgentBuff Presentation can now draw from the 34 bold design systems in [`beautiful-html-templates`](https://github.com/zarazhangrui/beautiful-html-templates). Three screenshots per template show how each visual system handles different slide layouts. Click any template name to inspect the source template library.
-
-### [Soft Editorial](https://github.com/zarazhangrui/beautiful-html-templates/tree/main/templates/soft-editorial/)
-
-<p>
-  <img src="assets/screenshots/soft-editorial-4.png" width="32.5%" alt="Soft Editorial — slide 4" />
-  <img src="assets/screenshots/soft-editorial-6.png" width="32.5%" alt="Soft Editorial — slide 6" />
-  <img src="assets/screenshots/soft-editorial-10.png" width="32.5%" alt="Soft Editorial — slide 10" />
-</p>
-
-> Cormorant Garamond serif on warm paper with sage, blush, and lemon accents.
-
-### [Editorial Forest](https://github.com/zarazhangrui/beautiful-html-templates/tree/main/templates/editorial-forest/)
-
-<p>
-  <img src="assets/screenshots/editorial-forest-1.png" width="32.5%" alt="Editorial Forest — slide 1" />
-  <img src="assets/screenshots/editorial-forest-2.png" width="32.5%" alt="Editorial Forest — slide 2" />
-  <img src="assets/screenshots/editorial-forest-5.png" width="32.5%" alt="Editorial Forest — slide 5" />
-</p>
-
-> Forest green, dusty pink, and warm cream in Source Serif 4 — quiet, intentional quarterly-review aesthetic.
-
-### [Pin & Paper](https://github.com/zarazhangrui/beautiful-html-templates/tree/main/templates/pin-and-paper/)
-
-<p>
-  <img src="assets/screenshots/pin-and-paper-1.png" width="32.5%" alt="Pin & Paper — slide 1" />
-  <img src="assets/screenshots/pin-and-paper-11.png" width="32.5%" alt="Pin & Paper — slide 11" />
-  <img src="assets/screenshots/pin-and-paper-3.png" width="32.5%" alt="Pin & Paper — slide 3" />
-</p>
-
-> Yellow paper with safety-pin illustrations, ink-blue handwritten Caveat, paper-grain texture.
-
-### [Sakura Chroma](https://github.com/zarazhangrui/beautiful-html-templates/tree/main/templates/sakura-chroma/)
-
-<p>
-  <img src="assets/screenshots/sakura-chroma-1.png" width="32.5%" alt="Sakura Chroma — slide 1" />
-  <img src="assets/screenshots/sakura-chroma-3.png" width="32.5%" alt="Sakura Chroma — slide 3" />
-  <img src="assets/screenshots/sakura-chroma-4.png" width="32.5%" alt="Sakura Chroma — slide 4" />
-</p>
-
-> Vintage Japanese cassette-package aesthetic: cream paper, diagonal rainbow ribbons, condensed bold type, JIS-style spec checkboxes.
-
-### [Stencil & Tablet](https://github.com/zarazhangrui/beautiful-html-templates/tree/main/templates/stencil-tablet/)
-
-<p>
-  <img src="assets/screenshots/stencil-tablet-1.png" width="32.5%" alt="Stencil & Tablet — slide 1" />
-  <img src="assets/screenshots/stencil-tablet-3.png" width="32.5%" alt="Stencil & Tablet — slide 3" />
-  <img src="assets/screenshots/stencil-tablet-8.png" width="32.5%" alt="Stencil & Tablet — slide 8" />
-</p>
-
-> Bone paper with stencil-cut headlines and a six-color earth palette: archaeology meets brand.
-
-### [Cobalt Grid](https://github.com/zarazhangrui/beautiful-html-templates/tree/main/templates/cobalt-grid/)
-
-<p>
-  <img src="assets/screenshots/cobalt-grid-1.png" width="32.5%" alt="Cobalt Grid — slide 1" />
-  <img src="assets/screenshots/cobalt-grid-3.png" width="32.5%" alt="Cobalt Grid — slide 3" />
-  <img src="assets/screenshots/cobalt-grid-5.png" width="32.5%" alt="Cobalt Grid — slide 5" />
-</p>
-
-> Electric cobalt italic serifs on a graph-paper canvas, anchored by stair-stepped pixel-glitch decorations and slim hairline rules.
-
-### [Vellum](https://github.com/zarazhangrui/beautiful-html-templates/tree/main/templates/vellum/)
-
-<p>
-  <img src="assets/screenshots/vellum-1.png" width="32.5%" alt="Vellum — slide 1" />
-  <img src="assets/screenshots/vellum-4.png" width="32.5%" alt="Vellum — slide 4" />
-  <img src="assets/screenshots/vellum-8.png" width="32.5%" alt="Vellum — slide 8" />
-</p>
-
-> Deep navy canvas with warm-yellow italic Cormorant serifs and a single dusty teal accent. A quiet, scholarly aesthetic.
-
-### [Emerald Editorial](https://github.com/zarazhangrui/beautiful-html-templates/tree/main/templates/emerald-editorial/)
-
-<p>
-  <img src="assets/screenshots/emerald-editorial-1.png" width="32.5%" alt="Emerald Editorial — slide 1" />
-  <img src="assets/screenshots/emerald-editorial-3.png" width="32.5%" alt="Emerald Editorial — slide 3" />
-  <img src="assets/screenshots/emerald-editorial-6.png" width="32.5%" alt="Emerald Editorial — slide 6" />
-</p>
-
-> Magazine-cover business deck: emerald + navy + paper with double-rule masthead ornaments and a heavy Bodoni-style display serif.
-
-### [Neo-Grid Bold](https://github.com/zarazhangrui/beautiful-html-templates/tree/main/templates/neo-grid-bold/)
-
-<p>
-  <img src="assets/screenshots/neo-grid-bold-1.png" width="32.5%" alt="Neo-Grid Bold — slide 1" />
-  <img src="assets/screenshots/neo-grid-bold-3.png" width="32.5%" alt="Neo-Grid Bold — slide 3" />
-  <img src="assets/screenshots/neo-grid-bold-8.png" width="32.5%" alt="Neo-Grid Bold — slide 8" />
-</p>
-
-> Editorial neo-brutalism with a single neon yellow accent on off-white paper.
-
-### [Editorial Tri-Tone](https://github.com/zarazhangrui/beautiful-html-templates/tree/main/templates/editorial-tri-tone/)
-
-<p>
-  <img src="assets/screenshots/editorial-tri-tone-1.png" width="32.5%" alt="Editorial Tri-Tone — slide 1" />
-  <img src="assets/screenshots/editorial-tri-tone-4.png" width="32.5%" alt="Editorial Tri-Tone — slide 4" />
-  <img src="assets/screenshots/editorial-tri-tone-3.png" width="32.5%" alt="Editorial Tri-Tone — slide 3" />
-</p>
-
-> Three-color editorial system: dusty pink, mustard cream, and deep burgundy, set in Bricolage + Instrument Serif.
-
-### [Creative Mode](https://github.com/zarazhangrui/beautiful-html-templates/tree/main/templates/creative-mode/)
-
-<p>
-  <img src="assets/screenshots/creative-mode-1.png" width="32.5%" alt="Creative Mode — slide 1" />
-  <img src="assets/screenshots/creative-mode-4.png" width="32.5%" alt="Creative Mode — slide 4" />
-  <img src="assets/screenshots/creative-mode-6.png" width="32.5%" alt="Creative Mode — slide 6" />
-</p>
-
-> Cream paper canvas with confident multi-color (green, pink, orange, yellow) accents and Archivo Black display.
-
-### [Monochrome](https://github.com/zarazhangrui/beautiful-html-templates/tree/main/templates/monochrome/)
-
-<p>
-  <img src="assets/screenshots/monochrome-1.png" width="32.5%" alt="Monochrome — slide 1" />
-  <img src="assets/screenshots/monochrome-4.png" width="32.5%" alt="Monochrome — slide 4" />
-  <img src="assets/screenshots/monochrome-12.png" width="32.5%" alt="Monochrome — slide 12" />
-</p>
-
-> Ivory ledger paper with all-black type; Lora serif headlines, Jost body, no color at all.
-
-### [People's Platform (Block & Bold)](https://github.com/zarazhangrui/beautiful-html-templates/tree/main/templates/peoples-platform/)
-
-<p>
-  <img src="assets/screenshots/peoples-platform-1.png" width="32.5%" alt="People's Platform (Block & Bold) — slide 1" />
-  <img src="assets/screenshots/peoples-platform-4.png" width="32.5%" alt="People's Platform (Block & Bold) — slide 4" />
-  <img src="assets/screenshots/peoples-platform-8.png" width="32.5%" alt="People's Platform (Block & Bold) — slide 8" />
-</p>
-
-> Activist poster energy: blue, orange, red on cream, with Alfa Slab + Caveat Brush.
-
-### [Pink Script — After Hours](https://github.com/zarazhangrui/beautiful-html-templates/tree/main/templates/pink-script/)
-
-<p>
-  <img src="assets/screenshots/pink-script-1.png" width="32.5%" alt="Pink Script — After Hours — slide 1" />
-  <img src="assets/screenshots/pink-script-4.png" width="32.5%" alt="Pink Script — After Hours — slide 4" />
-  <img src="assets/screenshots/pink-script-8.png" width="32.5%" alt="Pink Script — After Hours — slide 8" />
-</p>
-
-> Black canvas, hot pink accent, pearl-cream paper, Instrument Serif headlines: late-night editorial luxury.
-
-### [8-Bit Orbit](https://github.com/zarazhangrui/beautiful-html-templates/tree/main/templates/8-bit-orbit/)
-
-<p>
-  <img src="assets/screenshots/8-bit-orbit-1.png" width="32.5%" alt="8-Bit Orbit — slide 1" />
-  <img src="assets/screenshots/8-bit-orbit-6.png" width="32.5%" alt="8-Bit Orbit — slide 6" />
-  <img src="assets/screenshots/8-bit-orbit-5.png" width="32.5%" alt="8-Bit Orbit — slide 5" />
-</p>
-
-> Pixel-art neon arcade aesthetic on a deep navy void.
-
-### [BlockFrame](https://github.com/zarazhangrui/beautiful-html-templates/tree/main/templates/block-frame/)
-
-<p>
-  <img src="assets/screenshots/block-frame-1.png" width="32.5%" alt="BlockFrame — slide 1" />
-  <img src="assets/screenshots/block-frame-4.png" width="32.5%" alt="BlockFrame — slide 4" />
-  <img src="assets/screenshots/block-frame-8.png" width="32.5%" alt="BlockFrame — slide 8" />
-</p>
-
-> Neobrutalist deck with pastel-neon color blocks and chunky black borders.
-
-### [Blue Professional](https://github.com/zarazhangrui/beautiful-html-templates/tree/main/templates/blue-professional/)
-
-<p>
-  <img src="assets/screenshots/blue-professional-1.png" width="32.5%" alt="Blue Professional — slide 1" />
-  <img src="assets/screenshots/blue-professional-6.png" width="32.5%" alt="Blue Professional — slide 6" />
-  <img src="assets/screenshots/blue-professional-8.png" width="32.5%" alt="Blue Professional — slide 8" />
-</p>
-
-> Cream paper background with electric cobalt blue accents; clean modern professional.
-
-### [Bold Poster](https://github.com/zarazhangrui/beautiful-html-templates/tree/main/templates/bold-poster/)
-
-<p>
-  <img src="assets/screenshots/bold-poster-1.png" width="32.5%" alt="Bold Poster — slide 1" />
-  <img src="assets/screenshots/bold-poster-4.png" width="32.5%" alt="Bold Poster — slide 4" />
-  <img src="assets/screenshots/bold-poster-8.png" width="32.5%" alt="Bold Poster — slide 8" />
-</p>
-
-> Editorial poster aesthetic with massive Shrikhand display and a single fire-engine red accent.
-
-### [Broadside](https://github.com/zarazhangrui/beautiful-html-templates/tree/main/templates/broadside/)
-
-<p>
-  <img src="assets/screenshots/broadside-1.png" width="32.5%" alt="Broadside — slide 1" />
-  <img src="assets/screenshots/broadside-4.png" width="32.5%" alt="Broadside — slide 4" />
-  <img src="assets/screenshots/broadside-13.png" width="32.5%" alt="Broadside — slide 13" />
-</p>
-
-> Dark editorial canvas with a single fire orange accent and bilingual Latin/Chinese type stack.
-
-### [Capsule](https://github.com/zarazhangrui/beautiful-html-templates/tree/main/templates/capsule/)
-
-<p>
-  <img src="assets/screenshots/capsule-1.png" width="32.5%" alt="Capsule — slide 1" />
-  <img src="assets/screenshots/capsule-4.png" width="32.5%" alt="Capsule — slide 4" />
-  <img src="assets/screenshots/capsule-8.png" width="32.5%" alt="Capsule — slide 8" />
-</p>
-
-> Modular pill-shaped cards on warm bone with a full pastel-pop palette.
-
-### [Cartesian](https://github.com/zarazhangrui/beautiful-html-templates/tree/main/templates/cartesian/)
-
-<p>
-  <img src="assets/screenshots/cartesian-1.png" width="32.5%" alt="Cartesian — slide 1" />
-  <img src="assets/screenshots/cartesian-4.png" width="32.5%" alt="Cartesian — slide 4" />
-  <img src="assets/screenshots/cartesian-8.png" width="32.5%" alt="Cartesian — slide 8" />
-</p>
-
-> Quiet warm-neutral palette with classical Playfair serifs; tasteful and unhurried.
-
-### [Coral](https://github.com/zarazhangrui/beautiful-html-templates/tree/main/templates/coral/)
-
-<p>
-  <img src="assets/screenshots/coral-1.png" width="32.5%" alt="Coral — slide 1" />
-  <img src="assets/screenshots/coral-4.png" width="32.5%" alt="Coral — slide 4" />
-  <img src="assets/screenshots/coral-8.png" width="32.5%" alt="Coral — slide 8" />
-</p>
-
-> Cream and coral on near-black, set in oversized Bebas Neue.
-
-### [Daisy Days](https://github.com/zarazhangrui/beautiful-html-templates/tree/main/templates/daisy-days/)
-
-<p>
-  <img src="assets/screenshots/daisy-days-1.png" width="32.5%" alt="Daisy Days — slide 1" />
-  <img src="assets/screenshots/daisy-days-4.png" width="32.5%" alt="Daisy Days — slide 4" />
-  <img src="assets/screenshots/daisy-days-8.png" width="32.5%" alt="Daisy Days — slide 8" />
-</p>
-
-> Cheerful pastel deck with hand-drawn daisies, stars, and rainbows. Friendly, soft, and warm.
-
-### [Grove](https://github.com/zarazhangrui/beautiful-html-templates/tree/main/templates/grove/)
-
-<p>
-  <img src="assets/screenshots/grove-1.png" width="32.5%" alt="Grove — slide 1" />
-  <img src="assets/screenshots/grove-4.png" width="32.5%" alt="Grove — slide 4" />
-  <img src="assets/screenshots/grove-8.png" width="32.5%" alt="Grove — slide 8" />
-</p>
-
-> Forest-green canvas with cream type, classical Playfair serifs, and a single rust accent.
-
-### [Mat](https://github.com/zarazhangrui/beautiful-html-templates/tree/main/templates/mat/)
-
-<p>
-  <img src="assets/screenshots/mat-1.png" width="32.5%" alt="Mat — slide 1" />
-  <img src="assets/screenshots/mat-4.png" width="32.5%" alt="Mat — slide 4" />
-  <img src="assets/screenshots/mat-8.png" width="32.5%" alt="Mat — slide 8" />
-</p>
-
-> Dark sage canvas with bone paper and burnt-orange accent; mid-century modern with wood undertones.
-
-### [Playful](https://github.com/zarazhangrui/beautiful-html-templates/tree/main/templates/playful/)
-
-<p>
-  <img src="assets/screenshots/playful-1.png" width="32.5%" alt="Playful — slide 1" />
-  <img src="assets/screenshots/playful-6.png" width="32.5%" alt="Playful — slide 6" />
-  <img src="assets/screenshots/playful-8.png" width="32.5%" alt="Playful — slide 8" />
-</p>
-
-> Sun-warm peach background with Syne display: a friendly indie launch deck.
-
-### [Raw Grid](https://github.com/zarazhangrui/beautiful-html-templates/tree/main/templates/raw-grid/)
-
-<p>
-  <img src="assets/screenshots/raw-grid-1.png" width="32.5%" alt="Raw Grid — slide 1" />
-  <img src="assets/screenshots/raw-grid-4.png" width="32.5%" alt="Raw Grid — slide 4" />
-  <img src="assets/screenshots/raw-grid-8.png" width="32.5%" alt="Raw Grid — slide 8" />
-</p>
-
-> Neo-brutalist deck with thick borders, offset shadows, and a pink/sage/ink palette.
-
-### [Retro Windows](https://github.com/zarazhangrui/beautiful-html-templates/tree/main/templates/retro-windows/)
-
-<p>
-  <img src="assets/screenshots/retro-windows-1.png" width="32.5%" alt="Retro Windows — slide 1" />
-  <img src="assets/screenshots/retro-windows-4.png" width="32.5%" alt="Retro Windows — slide 4" />
-  <img src="assets/screenshots/retro-windows-8.png" width="32.5%" alt="Retro Windows — slide 8" />
-</p>
-
-> Windows 95 chrome: gray title bars, MS Sans Serif, pixel typography, full nostalgia.
-
-### [Retro Zine](https://github.com/zarazhangrui/beautiful-html-templates/tree/main/templates/retro-zine/)
-
-<p>
-  <img src="assets/screenshots/retro-zine-1.png" width="32.5%" alt="Retro Zine — slide 1" />
-  <img src="assets/screenshots/retro-zine-4.png" width="32.5%" alt="Retro Zine — slide 4" />
-  <img src="assets/screenshots/retro-zine-8.png" width="32.5%" alt="Retro Zine — slide 8" />
-</p>
-
-> Beige paper with green accent and Bebas Neue + Caveat: a riso-printed zine in HTML form.
-
-### [Scatterbrain](https://github.com/zarazhangrui/beautiful-html-templates/tree/main/templates/scatterbrain/)
-
-<p>
-  <img src="assets/screenshots/scatterbrain-1.png" width="32.5%" alt="Scatterbrain — slide 1" />
-  <img src="assets/screenshots/scatterbrain-4.png" width="32.5%" alt="Scatterbrain — slide 4" />
-  <img src="assets/screenshots/scatterbrain-8.png" width="32.5%" alt="Scatterbrain — slide 8" />
-</p>
-
-> Post-it inspired: pastel sticky notes, Caveat handwriting, Shrikhand and Zilla Slab type stack.
-
-### [Signal](https://github.com/zarazhangrui/beautiful-html-templates/tree/main/templates/signal/)
-
-<p>
-  <img src="assets/screenshots/signal-1.png" width="32.5%" alt="Signal — slide 1" />
-  <img src="assets/screenshots/signal-18.png" width="32.5%" alt="Signal — slide 18" />
-  <img src="assets/screenshots/signal-8.png" width="32.5%" alt="Signal — slide 8" />
-</p>
-
-> Deep navy canvas with bone paper and a single muted-gold accent; institutional with quiet weight.
-
-### [Studio](https://github.com/zarazhangrui/beautiful-html-templates/tree/main/templates/studio/)
-
-<p>
-  <img src="assets/screenshots/studio-1.png" width="32.5%" alt="Studio — slide 1" />
-  <img src="assets/screenshots/studio-4.png" width="32.5%" alt="Studio — slide 4" />
-  <img src="assets/screenshots/studio-8.png" width="32.5%" alt="Studio — slide 8" />
-</p>
-
-> Black canvas with electric-yellow type; high-voltage design studio aesthetic.
-
-### [Biennale Yellow](https://github.com/zarazhangrui/beautiful-html-templates/tree/main/templates/biennale-yellow/)
-
-<p>
-  <img src="assets/screenshots/biennale-yellow-1.png" width="32.5%" alt="Biennale Yellow — slide 1" />
-  <img src="assets/screenshots/biennale-yellow-5.png" width="32.5%" alt="Biennale Yellow — slide 5" />
-  <img src="assets/screenshots/biennale-yellow-8.png" width="32.5%" alt="Biennale Yellow — slide 8" />
-</p>
-
-> Solar yellow on warm parchment with deep indigo serif and atmospheric sun-glow gradients. Dutch-editorial poster energy.
-
-### [Long Table](https://github.com/zarazhangrui/beautiful-html-templates/tree/main/templates/long-table/)
-
-<p>
-  <img src="assets/screenshots/long-table-1.png" width="32.5%" alt="Long Table — slide 1" />
-  <img src="assets/screenshots/long-table-3.png" width="32.5%" alt="Long Table — slide 3" />
-  <img src="assets/screenshots/long-table-7.png" width="32.5%" alt="Long Table — slide 7" />
-</p>
-
-> Warm cream and rust-red supper-club aesthetic with bold uppercase grotesk headlines, italic Fraunces, and pill-shaped outlined buttons.
-
-## Architecture
-
-This skill uses **progressive disclosure** — the main `SKILL.md` is a workflow map, with supporting files loaded on-demand only when needed:
-
-| File                      | Purpose                        | Loaded When               |
-| ------------------------- | ------------------------------ | ------------------------- |
-| `SKILL.md`                | Core workflow and rules        | Always (skill invocation) |
-| `STYLE_PRESETS.md`        | 12 curated visual presets      | Phase 2 (style selection) |
-| `bold-template-pack/selection-index.json` | Compact bold template metadata | Phase 2 (candidate selection) |
-| `bold-template-pack/templates/*/preview.md` | Tiny style cards for shortlisted bold previews | Phase 2 after shortlisting |
-| `bold-template-pack/templates/*/design.md` | Full design system for the selected bold template | Phase 3 after user selection |
-| `viewport-base.css`       | Mandatory fixed-stage CSS      | Phase 3 (generation)      |
-| `html-template.md`        | HTML structure and JS features | Phase 3 (generation)      |
-| `animation-patterns.md`   | CSS/JS animation reference     | Phase 3 (generation)      |
-| `scripts/extract-pptx.py` | PPT content extraction         | Phase 4 (conversion)      |
-| `scripts/export-deck.mjs` | Export to PDF / PNG / JPG / PPTX (pixel-identical) | Phase 6 (export) |
-| `scripts/deploy.sh`       | Deploy to Vercel               | Phase 6 (sharing)         |
-| `scripts/export-pdf.sh`   | Export slides to PDF (PDF-only alternative) | Phase 6 (sharing)        |
-
-Maintenance-only source metadata and regeneration helpers live outside the
-user-facing skill package. Normal users do not need them.
-
-This design follows agent-skill best practices: give the agent a map first,
-then reveal only the specific files needed for the current choice.
-
-## Philosophy
-
-This skill was born from the belief that:
-
-1. **You don't need to be a designer to make beautiful things.** You just need to react to what you see.
-
-2. **Dependencies are debt.** A single HTML file will work in 10 years. A React project from 2019? Good luck.
-
-3. **Generic is forgettable.** Every presentation should feel custom-crafted, not template-generated.
-
-4. **Comments are kindness.** Code should explain itself to future-you (or anyone else who opens it).
-
-## Sharing & Exporting
-
-After creating a presentation, export it to any format or share it as a live URL.
-
-### Export to PDF / Images / PPTX
-
-One command — every output is the deck's own 1920×1080 render, so it is pixel-identical to the HTML:
+To convert a PowerPoint file, ask "convert my presentation.pptx to a web slideshow". The agent runs:
 
 ```bash
-# pick any of: pdf, png, jpg, pptx — or "all"
+pip install python-pptx
+python scripts/extract-pptx.py presentation.pptx extracted
+```
+
+This writes `extracted/extracted-slides.json` and an `extracted/docs/readme/` folder with the images.
+
+## Export
+
+```bash
 node scripts/export-deck.mjs ./presentation.html --format=all
 node scripts/export-deck.mjs ./presentation.html --format=pdf,pptx
 node scripts/export-deck.mjs ./presentation.html --format=pptx --pptx-mode=editable
+node scripts/export-deck.mjs ./my-deck/ --format=png --out=./dist
 ```
 
-On first run it auto-installs its tools (Playwright + Chromium, plus `pptxgenjs` for PPTX) into a shared cache. PPTX has two modes: `image` (default — pixel-identical) and `editable` (native text boxes, editable in PowerPoint but visually approximate). Flags: `--out=DIR`, `--compact`, `--jpeg-quality=N`.
+| Option | Meaning |
+| --- | --- |
+| `--format=LIST` | Any of `pdf`, `png`, `jpg`, `pptx`, or `all`. Default `pdf`. |
+| `--out=DIR` | Output folder. Default: next to the deck. |
+| `--compact` | Render at 1280 × 720 for smaller files. |
+| `--jpeg-quality=N` | JPEG quality from 1 to 100. Default 95. |
+| `--pptx-mode=MODE` | `image` (default) matches the deck but text is not editable; `editable` rebuilds text boxes that PowerPoint can edit, with an approximate look. |
 
-### Deploy to a Live URL
+Outputs are named after the deck: `presentation.pdf`, `presentation.pptx` or `presentation-editable.pptx`, and the folders `presentation-png/` and `presentation-jpg/` with `slide-01.png` and so on. A folder input must contain `index.html`. Slides must be `.slide` elements, and local images must use relative paths.
 
-One command deploys your slides to a permanent, shareable URL that works on any device — phones, tablets, laptops:
+On the first run the exporter installs Playwright and pptxgenjs with npm into a folder named `agentbuff-presentation-export-tools` in your system temp directory, and downloads Chromium if it is not cached yet. This needs a network connection and can take a few minutes; later runs reuse the cache. The npm versions are not pinned.
+
+A PDF-only alternative is kept for older setups:
+
+```bash
+bash scripts/export-pdf.sh ./presentation.html ./presentation.pdf
+```
+
+## Share a live link
 
 ```bash
 bash scripts/deploy.sh ./my-deck/
-# or
 bash scripts/deploy.sh ./presentation.html
 ```
 
-Uses [Vercel](https://vercel.com) (free tier). The skill walks you through signup and login if it's your first time.
-
-### Export to PDF
-
-Convert your slides to a PDF for email, Slack, Notion, or printing:
-
-```bash
-bash scripts/export-pdf.sh ./my-deck/index.html
-bash scripts/export-pdf.sh ./presentation.html ./output.pdf
-```
-
-Uses [Playwright](https://playwright.dev) to screenshot each slide at 1920×1080 and combine into a PDF. Installs automatically if needed. Animations are not preserved (it's a static snapshot).
+The script uses the Vercel CLI and guides you through the free sign up and `vercel login` the first time. Deploy a folder when the deck has images next to it.
 
 ## Requirements
 
-- Any agent (or person) with filesystem access and the ability to run shell commands — no plugin or marketplace needed
-- For export (PDF / PNG / JPG / PPTX): Node.js (Playwright + `pptxgenjs` install automatically on first run)
-- For PPT conversion: Python with `python-pptx` library
-- For URL deployment: Node.js + a free Vercel account
+- An agent, or a person, with file access and a shell. No plugin is needed.
+- Export: Node.js. Playwright, Chromium and pptxgenjs are installed on first run.
+- PowerPoint import: Python with `python-pptx`.
+- Live link: Node.js and a free Vercel account.
 
-## Credits
+No environment variables are used.
 
-- **Modified, upgraded & developed by [Nugraha Labib Mujaddid](https://github.com/nugrahalabib)** — this project: the agent-agnostic rework, the unified multi-format exporter (PDF/PNG/JPG/PPTX, image + editable), and these docs.
-- Built on top of the original **Frontend Slides** skill and the **Bold Template Pack** by [@zarazhangrui](https://github.com/zarazhangrui).
+## What was run for this page
+
+On 26 Nov 2026, on Windows 11 with Node.js 22 and Python 3.14, in a copy of the repo:
+
+- An agent followed `SKILL.md` to write three title slide previews and a 6-slide deck in one bold template.
+- `node scripts/export-deck.mjs ./presentation.html --format=all` installed its tools on first run and wrote a 6-page PDF, 6 PNG and 6 JPG files at 1920 × 1080, and a 6-slide PPTX.
+- `node scripts/export-deck.mjs ./presentation.html --format=pptx --pptx-mode=editable` wrote a 6-slide editable PPTX.
+- `python scripts/extract-pptx.py presentation-editable.pptx extracted` read the 6 slides back, including their text.
+
+`deploy.sh` and `export-pdf.sh` were not run.
+
+## Project structure
+
+```text
+SKILL.md                     workflow map the agent reads first
+STYLE_PRESETS.md             12 curated presets
+viewport-base.css            fixed 1920 × 1080 stage, copied into every deck
+html-template.md             deck HTML structure, controller and inline editing
+animation-patterns.md        motion reference
+bold-template-pack/
+  selection-index.json       compact index of the 34 templates
+  templates/<name>/          preview.md and design.md per template
+  deck-stage.js              stage helper from the template library
+docs/readme/screenshots/          3 slide screenshots per template, from the template library
+scripts/
+  export-deck.mjs            PDF, PNG, JPG and PPTX export
+  export-pdf.sh              PDF-only export
+  extract-pptx.py            PowerPoint content extraction
+  deploy.sh                  Vercel deploy
+```
 
 ## License
 
-MIT — see [`LICENSE`](LICENSE). Use it, modify it, share it.
+MIT. Copyright (c) 2025 Zara Zhang for the original Frontend Slides skill, and (c) 2026 Nugraha Labib Mujaddid for the modifications. The Bold Template Pack and the template screenshots come from Zara Zhang's beautiful-html-templates library, also MIT.
+
+---
+
+<sub>Made by [Nugraha Labib Mujaddid](https://github.com/nugrahalabib) · [nugrahalabib.com](https://nugrahalabib.com) · [nugrahalabib@gmail.com](mailto:nugrahalabib@gmail.com)</sub>
