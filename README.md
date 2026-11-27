@@ -302,3 +302,10 @@ MIT. Copyright (c) 2025 Zara Zhang for the original Frontend Slides skill, and (
 ---
 
 <sub>Made by [Nugraha Labib Mujaddid](https://github.com/nugrahalabib) · [nugrahalabib.com](https://nugrahalabib.com) · [nugrahalabib@gmail.com](mailto:nugrahalabib@gmail.com)</sub>
+
+## Related
+
+- [AI Co-Founder](https://github.com/nugrahalabib/AgentBuff-Co-Founder)
+- [Linky](https://github.com/nugrahalabib/Linky-Agentbuff)
+- [AgentBuff](https://github.com/nugrahalabib/agentbuff-showcase)
+- [All my work on GitHub](https://github.com/nugrahalabib)
